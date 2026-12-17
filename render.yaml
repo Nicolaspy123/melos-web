@@ -15,5 +15,7 @@ services:
         sync: false       # Render te la pide al crear: pegá la cadena de conexión de Neon
       - key: ADMIN_CLAVE
         generateValue: true   # Render genera una clave segura; la ves en Environment
+      - key: REPARTIDOR_CLAVE
+        generateValue: true   # clave de la pantalla del repartidor (/repartidor.html)
       - key: MODO_PRUEBA
         value: "1"        # poné "0" cuando el menú sea el real

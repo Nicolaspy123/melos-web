@@ -10,6 +10,7 @@ Base de datos:
 Variables de entorno (en el hosting):
   DATABASE_URL   cadena de conexión de PostgreSQL
   ADMIN_CLAVE    clave del panel del local (obligatoria en internet)
+  REPARTIDOR_CLAVE  clave de la pantalla del repartidor (/repartidor.html)
   MODO_PRUEBA    "1" muestra el aviso de sitio en construcción y evita que Google lo indexe
   PORT           puerto (lo pone el hosting automáticamente)
   RENDER         la define Render; en otro hosting, definí EN_HOSTING=1
@@ -83,19 +84,29 @@ def cargar_menu():
     return json.loads(json.dumps(_menu_cache["datos"]))  # copia, para no modificar la caché
 
 
-def cargar_clave_admin():
-    clave = os.environ.get("ADMIN_CLAVE", "").strip()
-    if clave:
-        return clave, "variable ADMIN_CLAVE"
+def cargar_claves():
+    """Claves del panel del local y de la pantalla del repartidor.
+
+    En el hosting salen de las variables ADMIN_CLAVE y REPARTIDOR_CLAVE.
+    En la PC se generan solas y se guardan en datos/config.json.
+    """
+    claves = {"admin": os.environ.get("ADMIN_CLAVE", "").strip(),
+              "repartidor": os.environ.get("REPARTIDOR_CLAVE", "").strip()}
     if EN_HOSTING:
-        raise SystemExit("Falta la variable de entorno ADMIN_CLAVE (la clave del panel).")
+        if not claves["admin"]:
+            raise SystemExit("Falta la variable de entorno ADMIN_CLAVE (la clave del panel).")
+        return claves, "variables de entorno"
     CONFIG_PATH.parent.mkdir(exist_ok=True)
-    if CONFIG_PATH.exists():
-        cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
-    else:
-        cfg = {"admin_clave": secrets.token_urlsafe(9)}
+    cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8")) if CONFIG_PATH.exists() else {}
+    cambio = False
+    for k in ("admin", "repartidor"):
+        if not cfg.get(f"{k}_clave"):
+            cfg[f"{k}_clave"] = secrets.token_urlsafe(9)
+            cambio = True
+        claves[k] = claves[k] or cfg[f"{k}_clave"]
+    if cambio:
         CONFIG_PATH.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
-    return cfg["admin_clave"], "datos/config.json"
+    return claves, "datos/config.json"
 
 
 class Limitador:
@@ -276,18 +287,42 @@ class Handler(SimpleHTTPRequestHandler):
             raise ValueError("JSON inválido")
         return datos
 
-    def verificar_admin(self):
-        """Devuelve True si la clave es correcta. Si no, ya respondió con 401 o 429."""
+    def verificar(self, rol="admin"):
+        """Devuelve True si la clave del rol ('admin' o 'repartidor') es correcta. Si no, ya respondió con un error."""
         ip = self.ip()
         if LIM_ADMIN_FALLOS.agotado(ip):  # bloqueada por muchos intentos fallidos: ni siquiera se compara la clave
             self.error_json("Demasiados intentos. Probá de nuevo en unos minutos.", 429)
             return False
-        clave = self.headers.get("X-Admin-Clave", "")
-        if hmac.compare_digest(clave.encode(), self.server.clave_admin.encode()):
+        esperada = self.server.claves.get(rol, "")
+        if not esperada:
+            self.error_json("La pantalla del repartidor no está configurada (falta REPARTIDOR_CLAVE).", 503)
+            return False
+        clave = self.headers.get("X-Admin-Clave" if rol == "admin" else "X-Repartidor-Clave", "")
+        if hmac.compare_digest(clave.encode(), esperada.encode()):
             return True
         LIM_ADMIN_FALLOS.permitir(ip)  # registra el fallo
         self.error_json("Clave incorrecta", 401)
         return False
+
+    def verificar_admin(self):
+        return self.verificar("admin")
+
+    def cambiar_estado(self, codigo, nuevo, por, permitidos_desde=None, solo_delivery=False):
+        """Cambia el estado de un pedido y lo anota en el historial. Devuelve un mensaje de error o None."""
+        with db.transaccion() as c:
+            r = c.uno("SELECT historial, estado, modo FROM pedidos WHERE codigo = ?", (codigo,))
+            if not r:
+                return "Pedido no encontrado"
+            if solo_delivery and r["modo"] != "delivery":
+                return "Ese pedido no es de delivery"
+            if permitidos_desde and r["estado"] not in permitidos_desde:
+                return f"El pedido ya está en estado «{r['estado']}»"
+            hist = json.loads(r["historial"])
+            t = ahora()
+            hist.append({"estado": nuevo, "hora": t, "por": por})
+            c.q("UPDATE pedidos SET estado = ?, historial = ?, actualizado = ? WHERE codigo = ?",
+                (nuevo, json.dumps(hist), t, codigo))
+        return None
 
     def end_headers(self):
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -343,7 +378,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.wfile.write(cuerpo)
 
     def robots(self):
-        txt = ("User-agent: *\nDisallow: /\n" if MODO_PRUEBA else "User-agent: *\nDisallow: /admin.html\nDisallow: /api/\n").encode()
+        txt = ("User-agent: *\nDisallow: /\n" if MODO_PRUEBA else "User-agent: *\nDisallow: /admin.html\nDisallow: /repartidor.html\nDisallow: /api/\n").encode()
         self.send_response(200)
         self.send_header("Content-Type", "text/plain; charset=utf-8")
         self.send_header("Content-Length", str(len(txt)))
@@ -381,6 +416,23 @@ class Handler(SimpleHTTPRequestHandler):
                 if not r or not hmac.compare_digest(r["token"], token):
                     return self.error_json("Pedido no encontrado", 404)
                 return self.enviar_json(fila_a_pedido(r))
+
+            if ruta == "/api/repartidor/pedidos":
+                if not self.verificar("repartidor"):
+                    return
+                desde = (datetime.now(AR) - timedelta(hours=36)).isoformat(timespec="seconds")
+                with db.transaccion() as c:
+                    filas = c.q("""SELECT * FROM pedidos WHERE modo = 'delivery' AND estado IN ('listo', 'en_camino')
+                                   AND creado >= ? ORDER BY id""", (desde,))
+                    entregados = c.q("""SELECT * FROM pedidos WHERE modo = 'delivery' AND estado = 'entregado'
+                                        AND actualizado >= ? ORDER BY actualizado DESC LIMIT 10""",
+                                     (datetime.now(AR).strftime("%Y-%m-%d"),))
+                campos = ("codigo", "creado", "estado", "historial", "items", "total", "pago", "nombre", "tel", "dir", "notas")
+                return self.enviar_json({
+                    "pedidos": [{k: v for k, v in fila_a_pedido(r, privado=True).items() if k in campos} for r in filas],
+                    "entregadosHoy": [{"codigo": r["codigo"], "nombre": r["nombre"], "dir": r["dir"], "total": r["total"],
+                                       "hora": r["actualizado"][11:16]} for r in entregados],
+                })
 
             if ruta.startswith("/api/admin/"):
                 if not self.verificar_admin():
@@ -463,15 +515,27 @@ class Handler(SimpleHTTPRequestHandler):
                 nuevo = cuerpo.get("estado")
                 if nuevo not in ESTADOS:
                     return self.error_json("Estado inválido")
-                with db.transaccion() as c:
-                    r = c.uno("SELECT historial FROM pedidos WHERE codigo = ?", (m.group(1),))
-                    if not r:
-                        return self.error_json("Pedido no encontrado", 404)
-                    hist = json.loads(r["historial"])
-                    t = ahora()
-                    hist.append({"estado": nuevo, "hora": t})
-                    c.q("UPDATE pedidos SET estado = ?, historial = ?, actualizado = ? WHERE codigo = ?",
-                        (nuevo, json.dumps(hist), t, m.group(1)))
+                err = self.cambiar_estado(m.group(1), nuevo, "local")
+                return self.error_json(err, 404) if err else self.enviar_json({"ok": True})
+
+            # --- pantalla del repartidor: solo puede llevar y entregar pedidos de delivery
+            if ruta == "/api/repartidor/login":
+                if self.verificar("repartidor"):
+                    self.enviar_json({"ok": True})
+                return
+
+            m = re.fullmatch(r"/api/repartidor/pedidos/([A-Z0-9]{4,8})/(llevar|entregado)", ruta)
+            if m:
+                if not self.verificar("repartidor"):
+                    return
+                if m.group(2) == "llevar":
+                    err = self.cambiar_estado(m.group(1), "en_camino", "repartidor", ("listo",), solo_delivery=True)
+                else:
+                    err = self.cambiar_estado(m.group(1), "entregado", "repartidor", ("en_camino",), solo_delivery=True)
+                if err:
+                    print(f"Repartidor: {m.group(1)} -> {err}", flush=True)
+                    return self.error_json(err, 409)
+                print(f"Repartidor: pedido {m.group(1)} -> {m.group(2)}", flush=True)
                 return self.enviar_json({"ok": True})
 
             m = re.fullmatch(r"/api/admin/productos/(\d+)", ruta)
@@ -508,21 +572,25 @@ def main():
     args = ap.parse_args()
 
     db.iniciar()
-    clave, origen = cargar_clave_admin()
+    claves, origen = cargar_claves()
     host = "0.0.0.0" if (args.red or EN_HOSTING) else "127.0.0.1"
     srv = ThreadingHTTPServer((host, args.puerto), Handler)
-    srv.clave_admin = clave
+    srv.claves = claves
     srv.daemon_threads = True
 
     print("-" * 56)
     print("  Melo's funcionando")
     print(f"  Base de datos: {db.MOTOR}{'  (MODO PRUEBA activo)' if MODO_PRUEBA else ''}")
     if EN_HOSTING:
-        print(f"  Escuchando en el puerto {args.puerto} · clave del panel: {origen}")
+        print(f"  Escuchando en el puerto {args.puerto} · claves: {origen}")
+        if not claves["repartidor"]:
+            print("  AVISO: falta REPARTIDOR_CLAVE: la pantalla del repartidor está desactivada")
     else:
         print(f"  Tienda:        http://localhost:{args.puerto}")
         print(f"  Panel local:   http://localhost:{args.puerto}/admin.html")
-        print(f"  Clave panel:   {clave}   ({origen})")
+        print(f"  Repartidor:    http://localhost:{args.puerto}/repartidor.html")
+        print(f"  Clave panel:   {claves['admin']}   ({origen})")
+        print(f"  Clave reparto: {claves['repartidor']}")
         if args.red:
             print(f"  Desde el cel:  http://{ip_local()}:{args.puerto}")
         print("  Ctrl+C para detener")

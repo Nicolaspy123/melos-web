@@ -95,8 +95,10 @@
       : SIGUIENTE[p.estado];
     const mins = minutosDesde(p.creado);
     const hora = p.creado.slice(11, 16);
+    const salida = p.estado === "en_camino" ? p.historial.filter((h) => h.estado === "en_camino").pop() : null;
     return `<article class="ped ${resaltar.has(p.codigo) ? "nuevo" : ""} ${mins > 30 ? "demorado" : ""}">
       <header><b>#${esc(p.codigo)}</b><span class="mins">${hora} · hace ${mins} min</span></header>
+      ${salida ? `<div class="salida">🛵 Salió ${salida.hora.slice(11, 16)} (hace ${minutosDesde(salida.hora)} min)${salida.por === "repartidor" ? " · lo lleva el repartidor" : ""}</div>` : ""}
       <div class="cli">
         <strong>${esc(p.nombre)}</strong> · <a href="tel:${esc(p.tel)}">${esc(p.tel)}</a><br/>
         <span class="badge-modo">${p.modo === "delivery" ? "🛵 Delivery" : "🏪 Retiro"}</span>
@@ -133,10 +135,15 @@
 
     const fin = pedidos.filter((p) => p.estado === "entregado" || p.estado === "cancelado");
     $("#hist").innerHTML = fin.length
-      ? `<table><thead><tr><th>Pedido</th><th>Hora</th><th>Cliente</th><th>Productos</th><th>Total</th><th>Estado</th></tr></thead><tbody>
-        ${fin.map((p) => `<tr><td>#${esc(p.codigo)}</td><td>${p.creado.slice(11, 16)}</td><td>${esc(p.nombre)}</td>
+      ? `<table><thead><tr><th>Pedido</th><th>Hora</th><th>Cliente</th><th>Productos</th><th>Total</th><th>Estado</th><th>Cierre</th></tr></thead><tbody>
+        ${fin.map((p) => {
+          const fin = p.historial[p.historial.length - 1];
+          const quien = { repartidor: "🛵 repartidor", local: "🏪 local" }[fin.por] || "";
+          return `<tr><td>#${esc(p.codigo)}</td><td>${p.creado.slice(11, 16)}</td><td>${esc(p.nombre)}</td>
           <td>${p.items.map((i) => `${i.cant}× ${esc(i.nombre)}`).join(", ")}</td><td>${plata(p.total)}</td>
-          <td><span class="estado-tag ${p.estado}">${p.estado}</span></td></tr>`).join("")}
+          <td><span class="estado-tag ${p.estado}">${p.estado}</span></td>
+          <td>${fin.hora.slice(11, 16)}${quien ? ` <span class="muted">· ${quien}</span>` : ""}</td></tr>`;
+        }).join("")}
         </tbody></table>`
       : '<p class="muted">Todavía no hay pedidos finalizados este día.</p>';
   }
