@@ -76,6 +76,10 @@
       <span id="estadoLocal" class="pill">Cargando…</span>
       <h1>Burgers caseras y panchos,<br /><span class="grad">en el centro de Chascomús.</span></h1>
       <p>Hamburguesas caseras, panchos con sus salsas, buenos precios y la mejor atención. Pedí online y seguí tu pedido en vivo.</p>
+      <div class="hero-cta">
+        <a class="btn-primary" href="#menu" id="verMenu">Ver el menú <span aria-hidden="true">→</span></a>
+        <a class="btn-sec" href="tel:+542241618167">📞 Llamar</a>
+      </div>
       <div class="modo" role="tablist" aria-label="Forma de entrega">
         <button class="modo-btn active" data-modo="delivery">🛵 Delivery <small>25–35 min</small></button>
         <button class="modo-btn" data-modo="retiro">🏪 Retiro <small>15 min</small></button>
@@ -87,6 +91,7 @@
       </div>
     </div>
     <div class="hero-art">
+      <div class="hero-glow" aria-hidden="true"></div>
       <div class="hero-photo">
         <img src="img/hero.webp" alt="Hamburguesa con queso, lechuga y tomate" width="1100" height="1100" fetchpriority="high" decoding="async" />
       </div>
@@ -148,11 +153,29 @@
   </section>
 
   <footer class="footer">
-    <div>
-      <strong>Melo’s pachos y burgers</strong>
-      <p class="muted">Corrientes 206, B7130 Chascomús, Buenos Aires · <a href="tel:+542241618167">2241 61-8167</a> · <a href="https://www.instagram.com/pancheriamelo" target="_blank" rel="noopener">@pancheriamelo</a></p>
+    <div class="footer-grid">
+      <div class="footer-marca">
+        <a class="logo" href="#"><span class="logo-mark">🌭</span><span>Melo<em>’</em>s</span></a>
+        <p class="muted">Hamburguesas caseras y panchos en el centro de Chascomús. Hechos al momento, con las salsas de la casa.</p>
+      </div>
+      <div>
+        <h4>Contacto</h4>
+        <ul>
+          <li><a href="tel:+542241618167">📞 2241 61-8167</a></li>
+          <li><a href="https://www.instagram.com/pancheriamelo" target="_blank" rel="noopener">📸 @pancheriamelo</a></li>
+          <li><a href="https://www.google.com/maps/search/?api=1&query=-35.58035,-58.01496" target="_blank" rel="noopener">📍 Corrientes 206, Chascomús</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Hoy</h4>
+        <p id="footerHoy" class="muted"></p>
+        <a href="#ubicacion">Ver todos los horarios</a>
+      </div>
     </div>
-    <p class="muted">Fotos ilustrativas: <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></p>
+    <div class="footer-legal muted">
+      <span>© <span id="anio"></span> Melo’s pachos y burgers</span>
+      <span>Fotos ilustrativas: <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></span>
+    </div>
   </footer>
 
   <button id="fabCarrito" class="fab" hidden>Ver pedido · <span id="fabTotal">$0</span></button>
@@ -205,6 +228,8 @@
         <input id="cupon" placeholder="Código de descuento" maxlength="20" />
         <button id="aplicarCupon">Aplicar</button>
       </div>
+    </div>
+    <div class="drawer-foot" id="pieCarrito">
       <div class="totales" id="totales"></div>
       <button id="irCheckout" class="btn-primary full">Continuar</button>
     </div>

@@ -91,6 +91,9 @@
     }
     el.textContent = texto;
     el.style.setProperty("--dot", turnoActual ? "var(--ok)" : "var(--accent)");
+    const hoyT = M.horarios[dia] || [];
+    $("#footerHoy").innerHTML = `${turnoActual ? "🟢 Abierto ahora" : "🔴 Cerrado ahora"}<br/>${hoyT.length ? hoyT.map(([a, c]) => `${a} a ${hhmm(c)}`).join(" y ") : "Hoy no abre"}`;
+    $("#anio").textContent = new Date().getFullYear();
 
     // tabla de horarios, empezando por el lunes y resaltando hoy
     $("#horarios").innerHTML = [1, 2, 3, 4, 5, 6, 0]
@@ -143,11 +146,8 @@
           <p>${esc(p.desc)}</p>
           <div class="meta"><span>⭐ ${p.rating}</span><span>🔥 ${p.kcal} kcal</span></div>
           <div class="card-foot">
-            <div>
-              <div class="precio-lg">${plata(p.precio)}</div>
-              <div class="en-carrito">${n ? `${n} en tu pedido` : ""}</div>
-            </div>
-            <button class="add" ${p.disponible ? `data-abrir="${p.id}"` : "disabled"} aria-label="Agregar ${esc(p.nombre)}">+</button>
+            <div class="precio-lg">${plata(p.precio)}</div>
+            <button class="add" ${p.disponible ? `data-abrir="${p.id}"` : "disabled"} aria-label="Agregar ${esc(p.nombre)}">+<span class="add-n" ${n ? "" : "hidden"}>${n}</span></button>
           </div>
         </div>
       </article>`;
@@ -178,6 +178,7 @@
         .join("");
     }
     $("#menu").innerHTML = html;
+    marcarFotosCargadas();
     $("#vacio").hidden = buscando || lista.length > 0;
     $("#limpiarBusqueda").hidden = !buscando;
     observarSecciones();
@@ -216,6 +217,7 @@
           <span><h4>${esc(p.nombre)}</h4><span class="muted">⭐ ${p.rating} · ${p.kcal} kcal</span><br/><span class="precio">${plata(p.precio)}</span></span>
         </button>`)
       .join("");
+    marcarFotosCargadas();
   }
 
   let observer;
@@ -240,8 +242,15 @@
   function refrescarContadores() {
     $$(".card[data-id]").forEach((card) => {
       const n = enCarrito(+card.dataset.id);
-      card.querySelector(".en-carrito").textContent = n ? `${n} en tu pedido` : "";
+      const b = card.querySelector(".add-n");
+      if (b) { b.textContent = n; b.hidden = !n; }
     });
+  }
+
+  // Las fotos aparecen con un fundido suave cuando terminan de cargar (en vez de "saltar")
+  document.addEventListener("load", (e) => { if (e.target.tagName === "IMG") e.target.classList.add("ok"); }, true);
+  function marcarFotosCargadas() {
+    $$("img").forEach((i) => { if (i.complete && i.naturalWidth) i.classList.add("ok"); });
   }
 
   // ---------- Modal de producto ----------
@@ -417,6 +426,7 @@
 
   function mostrarPaso(paso) {
     ["carrito", "checkout", "seguimiento"].forEach((p) => ($(`#paso-${p}`).hidden = p !== paso));
+    $("#pieCarrito").hidden = paso !== "carrito";
     $("#drawer .drawer-head h3").textContent = { carrito: "Tu pedido", checkout: "Tus datos", seguimiento: "Seguimiento" }[paso];
   }
   function abrirCarrito() {
