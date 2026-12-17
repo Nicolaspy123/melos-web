@@ -4,7 +4,7 @@ services:
     name: melos
     runtime: python
     plan: free            # cambiar a "starter" (US$7/mes) para que no se duerma
-    region: oregon
+    region: virginia      # misma zona que la base de Neon (AWS US East) = respuestas más rápidas
     buildCommand: pip install -r requirements.txt
     startCommand: python server.py
     healthCheckPath: /api/salud
