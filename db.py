@@ -41,6 +41,10 @@ CREATE TABLE IF NOT EXISTS disponibilidad (
     producto_id INTEGER PRIMARY KEY,
     disponible INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS ajustes (
+    clave TEXT PRIMARY KEY,
+    valor TEXT
+);
 """
 
 

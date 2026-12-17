@@ -11,6 +11,7 @@ Variables de entorno (en el hosting):
   DATABASE_URL   cadena de conexión de PostgreSQL
   ADMIN_CLAVE    clave del panel del local (obligatoria en internet)
   REPARTIDOR_CLAVE  clave de la pantalla del repartidor (/repartidor.html)
+  CONTROL_URL, SITIO_ID, SITIO_TOKEN  conexión con tu panel de control (bloqueo / mantenimiento)
   MODO_PRUEBA    "1" muestra el aviso de sitio en construcción y evita que Google lo indexe
   PORT           puerto (lo pone el hosting automáticamente)
   RENDER         la define Render; en otro hosting, definí EN_HOSTING=1
@@ -36,6 +37,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 
+import control
 import db
 
 BASE = Path(__file__).resolve().parent
@@ -228,6 +230,29 @@ def calcular_pedido(menu, cuerpo, no_disponibles):
     }
 
 
+def metricas_del_dia():
+    """Resumen que se le informa al panel de control (pedidos y ventas de hoy)."""
+    with db.transaccion() as c:
+        filas = c.q("SELECT total FROM pedidos WHERE creado LIKE ? AND estado <> 'cancelado'",
+                    (datetime.now(AR).strftime("%Y-%m-%d") + "%",))
+    return {"pedidosHoy": len(filas), "ventasHoy": sum(f["total"] for f in filas)}
+
+
+# Qué sigue funcionando cuando el panel de control pone la web en mantenimiento o la bloquea
+SIEMPRE_PERMITIDO = ("/api/salud", "/robots.txt")
+PERMITIDO_EN_MANTENIMIENTO = ("/admin", "/repartidor", "/api/admin/", "/api/repartidor/", "/styles.css", "/icono.svg", "/img/")
+
+
+def pagina_fuera_de_servicio(mensaje, marca):
+    from html import escape
+    return f"""<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>{escape(marca)}</title>
+<style>body{{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#0f0d0b;color:#f6efe7;
+font-family:"Segoe UI",system-ui,sans-serif;text-align:center}}.c{{max-width:440px}}.i{{font-size:3.2rem}}
+h1{{font-size:1.5rem;margin:12px 0 8px}}p{{color:#a89c8e;line-height:1.5}}</style></head>
+<body><div class="c"><div class="i">🕒</div><h1>{escape(marca)}</h1><p>{escape(mensaje)}</p></div></body></html>"""
+
+
 def fila_a_pedido(r, privado=False):
     d = {
         "codigo": r["codigo"], "creado": r["creado"], "actualizado": r["actualizado"],
@@ -286,6 +311,32 @@ class Handler(SimpleHTTPRequestHandler):
         if not isinstance(datos, dict):
             raise ValueError("JSON inválido")
         return datos
+
+    def fuera_de_servicio(self, ruta):
+        """Si el panel de control bloqueó la web (o la puso en mantenimiento), responde y devuelve True."""
+        est = control.estado["estado"]
+        if est == "activo" or ruta.startswith(SIEMPRE_PERMITIDO):
+            return False
+        if est == "mantenimiento" and ruta.startswith(PERMITIDO_EN_MANTENIMIENTO):
+            return False
+        mensaje = control.estado["mensaje"] or "Este sitio no está disponible por el momento."
+        if ruta.startswith("/api/"):
+            self.error_json(mensaje, 503)
+            return True
+        try:
+            marca = cargar_menu().get("marca", "")
+        except Exception:  # noqa: BLE001
+            marca = ""
+        cuerpo = pagina_fuera_de_servicio(mensaje, marca).encode()
+        self.send_response(503)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Retry-After", "600")
+        self.send_header("Content-Length", str(len(cuerpo)))
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(cuerpo)
+        return True
 
     def verificar(self, rol="admin"):
         """Devuelve True si la clave del rol ('admin' o 'repartidor') es correcta. Si no, ya respondió con un error."""
@@ -389,6 +440,8 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         url = urlparse(self.path)
         ruta = url.path
+        if self.fuera_de_servicio(ruta):
+            return
         try:
             if ruta == "/robots.txt":
                 return self.robots()
@@ -468,10 +521,15 @@ class Handler(SimpleHTTPRequestHandler):
             return self.error_json("Error interno del servidor", 500)
 
     def do_HEAD(self):
-        return self.servir_estatico(urlparse(self.path).path)
+        ruta = urlparse(self.path).path
+        if self.fuera_de_servicio(ruta):
+            return
+        return self.servir_estatico(ruta)
 
     def do_POST(self):
         ruta = urlparse(self.path).path
+        if self.fuera_de_servicio(ruta):
+            return
         try:
             cuerpo = self.leer_json()
 
@@ -572,6 +630,7 @@ def main():
     args = ap.parse_args()
 
     db.iniciar()
+    control.iniciar(metricas_del_dia)
     claves, origen = cargar_claves()
     host = "0.0.0.0" if (args.red or EN_HOSTING) else "127.0.0.1"
     srv = ThreadingHTTPServer((host, args.puerto), Handler)
