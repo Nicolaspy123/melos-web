@@ -1,0 +1,14 @@
+{
+  "name": "Melo's pachos y burgers",
+  "short_name": "Melo's",
+  "description": "Hamburguesas caseras y panchos en Chascomús. Pedí online.",
+  "lang": "es-AR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0f0d0b",
+  "theme_color": "#0f0d0b",
+  "icons": [
+    { "src": "icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

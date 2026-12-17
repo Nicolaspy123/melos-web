@@ -1,0 +1,142 @@
+{
+  "marca": "Melo's",
+  "local": {
+    "nombre": "Melo's pachos y burgers",
+    "direccion": "Corrientes 206",
+    "ciudad": "Chascomús",
+    "provincia": "Buenos Aires",
+    "codigoPostal": "B7130",
+    "referencia": "A 130 m de la Plaza Independencia, en pleno centro",
+    "telefono": "+54 2241 61-8167",
+    "instagram": "pancheriamelo",
+    "lat": -35.58035,
+    "lng": -58.01496,
+    "rating": 5.0,
+    "resenas": 7,
+    "precioPorPersona": "$10.000–$20.000"
+  },
+  "zonaHoraria": "America/Argentina/Buenos_Aires",
+  "horarios": {
+    "0": [["12:00", "15:00"], ["19:00", "24:00"]],
+    "1": [["19:00", "24:00"]],
+    "2": [["12:00", "15:00"], ["19:00", "24:00"]],
+    "3": [["12:00", "15:00"], ["19:00", "24:00"]],
+    "4": [["12:00", "15:00"], ["19:00", "24:00"]],
+    "5": [["12:00", "15:00"], ["19:00", "24:00"]],
+    "6": [["19:00", "24:00"]]
+  },
+  "envio": 1500,
+  "envioGratisDesde": 25000,
+  "categorias": [
+    { "id": "burgers", "nombre": "Hamburguesas", "icono": "🍔" },
+    { "id": "pollo", "nombre": "Pollo", "icono": "🍗" },
+    { "id": "veggie", "nombre": "Veggie", "icono": "🥬" },
+    { "id": "combos", "nombre": "Combos", "icono": "🎁" },
+    { "id": "sides", "nombre": "Papas & Sides", "icono": "🍟" },
+    { "id": "bebidas", "nombre": "Bebidas", "icono": "🥤" },
+    { "id": "postres", "nombre": "Postres", "icono": "🍦" }
+  ],
+  "tamanos": {
+    "burgers": [
+      { "id": "simple", "nombre": "Simple", "extra": 0 },
+      { "id": "doble", "nombre": "Doble", "extra": 2200 },
+      { "id": "triple", "nombre": "Triple", "extra": 4000 }
+    ],
+    "sides": [
+      { "id": "chica", "nombre": "Chica", "extra": 0 },
+      { "id": "mediana", "nombre": "Mediana", "extra": 900 },
+      { "id": "grande", "nombre": "Grande", "extra": 1600 }
+    ],
+    "bebidas": [
+      { "id": "500", "nombre": "500 ml", "extra": 0 },
+      { "id": "750", "nombre": "750 ml", "extra": 700 }
+    ]
+  },
+  "extras": {
+    "burgers": [
+      { "id": "cheddar", "nombre": "Cheddar extra", "precio": 800 },
+      { "id": "bacon", "nombre": "Panceta crocante", "precio": 1200 },
+      { "id": "huevo", "nombre": "Huevo a la plancha", "precio": 700 },
+      { "id": "cebolla", "nombre": "Cebolla caramelizada", "precio": 600 },
+      { "id": "jalapenos", "nombre": "Jalapeños", "precio": 500 },
+      { "id": "pepinos", "nombre": "Pepinos encurtidos", "precio": 400 }
+    ],
+    "pollo": [
+      { "id": "cheddar", "nombre": "Cheddar extra", "precio": 800 },
+      { "id": "bacon", "nombre": "Panceta crocante", "precio": 1200 },
+      { "id": "palta", "nombre": "Palta", "precio": 1000 }
+    ],
+    "veggie": [
+      { "id": "palta", "nombre": "Palta", "precio": 1000 },
+      { "id": "vegancheese", "nombre": "Queso vegano", "precio": 900 },
+      { "id": "hongos", "nombre": "Hongos salteados", "precio": 800 }
+    ],
+    "sides": [
+      { "id": "cheddar", "nombre": "Salsa cheddar", "precio": 700 },
+      { "id": "bacon", "nombre": "Bits de panceta", "precio": 900 },
+      { "id": "alioli", "nombre": "Alioli de la casa", "precio": 400 }
+    ]
+  },
+  "productos": [
+    { "id": 1, "cat": "burgers", "nombre": "La Brasa", "precio": 8900, "kcal": 820, "rating": 4.9, "tags": ["popular"],
+      "desc": "Medallón de 180 g a la parrilla, cheddar fundido, cebolla caramelizada, panceta y salsa Brasa en pan de papa." },
+    { "id": 2, "cat": "burgers", "nombre": "Smash Clásica", "precio": 7400, "kcal": 690, "rating": 4.8, "tags": [],
+      "desc": "Dos smash de 90 g bien dorados, americano, pepinos, cebolla picada, ketchup y mostaza." },
+    { "id": 3, "cat": "burgers", "nombre": "Diabla", "precio": 9200, "kcal": 860, "rating": 4.7, "tags": ["picante", "nuevo"],
+      "desc": "Medallón de 180 g, pepper jack, jalapeños asados, chipotle ahumado y cebolla crispy." },
+    { "id": 4, "cat": "burgers", "nombre": "Trufa Negra", "precio": 11500, "kcal": 910, "rating": 4.9, "tags": ["premium"],
+      "desc": "Blend de bife de chorizo, brie, hongos portobello, rúcula y mayonesa de trufa." },
+    { "id": 5, "cat": "burgers", "nombre": "Blue Smoke", "precio": 9800, "kcal": 880, "rating": 4.6, "tags": [],
+      "desc": "Queso azul, panceta ahumada, salsa barbacoa casera y aros de cebolla." },
+    { "id": 6, "cat": "burgers", "nombre": "Kids Burger", "precio": 5200, "kcal": 480, "rating": 4.5, "tags": [],
+      "desc": "Medallón de 90 g, queso y ketchup. Viene con jugo y sorpresa." },
+
+    { "id": 7, "cat": "pollo", "nombre": "Crispy Chicken", "precio": 8200, "kcal": 760, "rating": 4.8, "tags": ["popular"],
+      "desc": "Pechuga rebozada en panko, coleslaw, pepinos y mayo de miel y mostaza." },
+    { "id": 8, "cat": "pollo", "nombre": "Nashville Hot", "precio": 8900, "kcal": 790, "rating": 4.7, "tags": ["picante"],
+      "desc": "Pollo frito bañado en aceite picante Nashville, pickles y salsa ranch." },
+    { "id": 9, "cat": "pollo", "nombre": "Tenders x6", "precio": 6900, "kcal": 620, "rating": 4.6, "tags": [],
+      "desc": "Seis tiras de pollo crocante con papas y dos salsas a elección." },
+
+    { "id": 10, "cat": "veggie", "nombre": "Garden Smash", "precio": 8400, "kcal": 610, "rating": 4.7, "tags": ["veggie", "vegano"],
+      "desc": "Medallón plant-based, queso vegano, lechuga, tomate y mayo de ajo asado." },
+    { "id": 11, "cat": "veggie", "nombre": "Portobello Grill", "precio": 8100, "kcal": 540, "rating": 4.5, "tags": ["veggie"],
+      "desc": "Hongo portobello grillado, provolone, pesto de albahaca y tomates secos." },
+    { "id": 12, "cat": "veggie", "nombre": "Falafel Bowl", "precio": 7600, "kcal": 580, "rating": 4.4, "tags": ["veggie", "vegano", "nuevo"],
+      "desc": "Falafel, hummus, arroz, vegetales asados y salsa tahini." },
+
+    { "id": 13, "cat": "combos", "nombre": "Combo Brasa", "precio": 12900, "kcal": 1350, "rating": 4.9, "tags": ["popular", "ahorro"],
+      "desc": "La Brasa + papas medianas + bebida 500 ml. Ahorrás $2.300." },
+    { "id": 14, "cat": "combos", "nombre": "Combo Pareja", "precio": 21900, "kcal": 2600, "rating": 4.8, "tags": ["ahorro"],
+      "desc": "2 hamburguesas a elección, papas grandes para compartir y 2 bebidas." },
+    { "id": 15, "cat": "combos", "nombre": "Combo Familiar", "precio": 36500, "kcal": 5200, "rating": 4.7, "tags": ["ahorro"],
+      "desc": "4 hamburguesas, 2 papas grandes, tenders x6 y bebida 1,5 L." },
+
+    { "id": 16, "cat": "sides", "nombre": "Papas Rústicas", "precio": 3200, "kcal": 380, "rating": 4.8, "tags": ["veggie"],
+      "desc": "Papas con cáscara, sal de mar y romero." },
+    { "id": 17, "cat": "sides", "nombre": "Papas Cheddar & Bacon", "precio": 4700, "kcal": 640, "rating": 4.9, "tags": ["popular"],
+      "desc": "Bañadas en cheddar fundido, panceta crocante y verdeo." },
+    { "id": 18, "cat": "sides", "nombre": "Aros de Cebolla", "precio": 3600, "kcal": 420, "rating": 4.5, "tags": ["veggie"],
+      "desc": "Rebozados en cerveza, con dip de barbacoa." },
+    { "id": 19, "cat": "sides", "nombre": "Nuggets x10", "precio": 4200, "kcal": 470, "rating": 4.4, "tags": [],
+      "desc": "Nuggets de pollo caseros con salsa a elección." },
+
+    { "id": 20, "cat": "bebidas", "nombre": "Gaseosa", "precio": 2200, "kcal": 210, "rating": 4.3, "tags": ["vegano"],
+      "desc": "Cola, lima-limón o naranja. Común o sin azúcar." },
+    { "id": 21, "cat": "bebidas", "nombre": "Limonada de la Casa", "precio": 2900, "kcal": 150, "rating": 4.8, "tags": ["vegano", "popular"],
+      "desc": "Limón exprimido, menta y jengibre." },
+    { "id": 22, "cat": "bebidas", "nombre": "Cerveza Artesanal", "precio": 3800, "kcal": 240, "rating": 4.7, "tags": ["+18"],
+      "desc": "IPA, Golden o Stout de cervecería local." },
+
+    { "id": 23, "cat": "postres", "nombre": "Shake de Dulce de Leche", "precio": 4300, "kcal": 690, "rating": 4.9, "tags": ["popular", "veggie"],
+      "desc": "Helado de dulce de leche, crema batida, galletitas y salsa caramelo." },
+    { "id": 24, "cat": "postres", "nombre": "Volcán de Chocolate", "precio": 3900, "kcal": 560, "rating": 4.8, "tags": ["veggie"],
+      "desc": "Volcán tibio de chocolate con helado de crema americana." },
+    { "id": 25, "cat": "postres", "nombre": "Cookie Gigante", "precio": 2600, "kcal": 430, "rating": 4.6, "tags": ["veggie", "nuevo"],
+      "desc": "Cookie de chips de chocolate recién horneada." }
+  ],
+  "cupones": {
+    "MELOS10": { "tipo": "porcentaje", "valor": 10, "texto": "10% de descuento" },
+    "PRIMERA": { "tipo": "fijo", "valor": 3000, "texto": "$3.000 off en tu primera compra" }
+  }
+}

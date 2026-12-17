@@ -1,0 +1,5 @@
+# Datos locales: base de datos de prueba y clave del panel (nunca subir)
+datos/
+__pycache__/
+*.pyc
+.env

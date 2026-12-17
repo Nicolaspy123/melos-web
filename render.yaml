@@ -1,0 +1,19 @@
+# Configuración para Render (https://render.com) — se usa con "New > Blueprint".
+services:
+  - type: web
+    name: melos
+    runtime: python
+    plan: free            # cambiar a "starter" (US$7/mes) para que no se duerma
+    region: oregon
+    buildCommand: pip install -r requirements.txt
+    startCommand: python server.py
+    healthCheckPath: /api/salud
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DATABASE_URL
+        sync: false       # Render te la pide al crear: pegá la cadena de conexión de Neon
+      - key: ADMIN_CLAVE
+        generateValue: true   # Render genera una clave segura; la ves en Environment
+      - key: MODO_PRUEBA
+        value: "1"        # poné "0" cuando el menú sea el real

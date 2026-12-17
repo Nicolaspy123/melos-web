@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Melo's · Panchos y burgers en Chascomús</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Melo's" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Melo's pachos y burgers: hamburguesas caseras y panchos en el centro de Chascomús (Corrientes 206). Pedí online y seguí tu pedido en vivo." />
+  <meta property="og:title" content="Melo's · Panchos y burgers en Chascomús" />
+  <meta property="og:description" content="Hamburguesas caseras y panchos en Corrientes 206, Chascomús. Pedí online." />
+  <meta property="og:type" content="restaurant" />
+  <meta property="og:image" content="img/hero.webp" />
+  <meta property="og:locale" content="es_AR" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FastFoodRestaurant",
+    "name": "Melo's pachos y burgers",
+    "servesCuisine": ["Hamburguesas", "Panchos"],
+    "telephone": "+54 2241 61-8167",
+    "priceRange": "$10.000–$20.000",
+    "currenciesAccepted": "ARS",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Corrientes 206",
+      "addressLocality": "Chascomús",
+      "addressRegion": "Buenos Aires",
+      "postalCode": "B7130",
+      "addressCountry": "AR"
+    },
+    "geo": { "@type": "GeoCoordinates", "latitude": -35.58035, "longitude": -58.01496 },
+    "sameAs": ["https://www.instagram.com/pancheriamelo"],
+    "openingHoursSpecification": [
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Friday", "Sunday"], "opens": "12:00", "closes": "15:00" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "19:00", "closes": "23:59" }
+    ]
+  }
+  </script>
+  <meta name="theme-color" content="#0f0d0b" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍔</text></svg>" />
+  <link rel="preload" as="image" href="img/hero.webp" fetchpriority="high" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div id="avisoPrueba" class="aviso-prueba" hidden role="status">🚧 Sitio en construcción: el menú y los precios son de ejemplo y los pedidos son de prueba. Para pedir de verdad llamá al <a href="tel:+542241618167">2241 61-8167</a>.</div>
+  <header class="topbar">
+    <a class="logo" href="#">
+      <span class="logo-mark">🌭</span>
+      <span>Melo<em>’</em>s <small class="logo-sub">pachos y burgers</small></span>
+    </a>
+    <div class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2Zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12Z"/></svg>
+      <input id="buscar" type="search" placeholder="Buscar hamburguesas, papas, shakes…" autocomplete="off" aria-label="Buscar en el menú" />
+      <kbd>/</kbd>
+    </div>
+    <div class="top-actions">
+      <button id="btnSeguimiento" class="track-btn" hidden aria-label="Seguir tu pedido">📍<span> Tu pedido</span></button>
+      <button id="btnTema" class="icon-btn" title="Cambiar tema" aria-label="Cambiar tema">🌙</button>
+      <button id="btnCarrito" class="cart-btn" aria-label="Abrir carrito">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM5.2 4l.4 2H21l-2.4 8.4A2 2 0 0 1 16.7 16H8.1a2 2 0 0 1-2-1.6L3.4 2H1V0h4l.2 1"/></svg>
+        <span id="cartTotalTop">$0</span>
+        <span id="cartCount" class="badge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-text">
+      <span id="estadoLocal" class="pill">Cargando…</span>
+      <h1>Burgers caseras y panchos,<br /><span class="grad">en el centro de Chascomús.</span></h1>
+      <p>Hamburguesas caseras, panchos con sus salsas, buenos precios y la mejor atención. Pedí online y seguí tu pedido en vivo.</p>
+      <div class="modo" role="tablist" aria-label="Forma de entrega">
+        <button class="modo-btn active" data-modo="delivery">🛵 Delivery <small>25–35 min</small></button>
+        <button class="modo-btn" data-modo="retiro">🏪 Retiro <small>15 min</small></button>
+      </div>
+      <div class="hero-stats">
+        <div><strong>5,0★</strong><span>7 reseñas en Google</span></div>
+        <div><strong>Corrientes 206</strong><span>a 130 m de la plaza</span></div>
+        <div><strong>Abierto 7 días</strong><span><a href="#ubicacion">ver horarios</a></span></div>
+      </div>
+    </div>
+    <div class="hero-art">
+      <div class="hero-photo">
+        <img src="img/hero.webp" alt="Hamburguesa con queso, lechuga y tomate" width="1100" height="1100" fetchpriority="high" decoding="async" />
+      </div>
+      <div class="float-card f1" aria-hidden="true"><b>🔥 Recién salida</b><span>de la plancha</span></div>
+      <div class="float-card f2" aria-hidden="true"><b>⭐ 5,0</b><span>en Google</span></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>🔥 Lo más pedido</h2>
+      <div class="carousel-nav">
+        <button class="icon-btn" data-scroll="-1" aria-label="Anterior">←</button>
+        <button class="icon-btn" data-scroll="1" aria-label="Siguiente">→</button>
+      </div>
+    </div>
+    <div id="destacados" class="carousel"></div>
+  </section>
+
+  <nav class="cat-nav" id="catNav" aria-label="Categorías">
+    <div class="chips" id="categorias"></div>
+    <div class="filters">
+      <button class="filter" data-filter="veggie" aria-pressed="false">🌱 Veggie</button>
+      <button class="filter" data-filter="picante" aria-pressed="false">🌶️ Picante</button>
+      <button class="filter" data-filter="fav" aria-pressed="false">❤️ Favoritos</button>
+      <select id="orden" aria-label="Ordenar">
+        <option value="rel">Relevancia</option>
+        <option value="asc">Precio ↑</option>
+        <option value="desc">Precio ↓</option>
+        <option value="rating">Mejor puntuados</option>
+      </select>
+    </div>
+  </nav>
+
+  <main id="menu" class="menu">
+    <div class="grid">
+      <div class="card skeleton"></div><div class="card skeleton"></div><div class="card skeleton"></div><div class="card skeleton"></div>
+    </div>
+  </main>
+  <p id="vacio" class="vacio" hidden>No encontramos nada con esos filtros 🤔</p>
+  <p id="errorCarga" class="vacio" hidden>No pudimos cargar el menú. Revisá tu conexión. <button class="link" id="reintentar">Reintentar</button></p>
+
+  <section id="ubicacion" class="section ubicacion">
+    <div class="ubi-info">
+      <h2>📍 Dónde estamos</h2>
+      <p class="ubi-dir"><strong>Corrientes 206, Chascomús</strong><br /><span class="muted">A 130 m de la Plaza Independencia, en pleno centro</span></p>
+      <div class="ubi-acciones">
+        <a class="btn-sec" href="https://www.google.com/maps/search/?api=1&query=-35.58035,-58.01496" target="_blank" rel="noopener">🗺️ Cómo llegar</a>
+        <a class="btn-sec" href="tel:+542241618167">📞 2241 61-8167</a>
+        <a class="btn-sec" href="https://www.instagram.com/pancheriamelo" target="_blank" rel="noopener">📸 @pancheriamelo</a>
+      </div>
+      <h3>🕒 Horarios</h3>
+      <table class="horarios" id="horarios"></table>
+    </div>
+    <div class="ubi-mapa">
+      <iframe title="Mapa: Melo's en Corrientes 206, Chascomús" loading="lazy" referrerpolicy="no-referrer"
+        src="https://www.openstreetmap.org/export/embed.html?bbox=-58.0185%2C-35.5823%2C-58.0115%2C-35.5786&layer=mapnik&marker=-35.58035%2C-58.01496"></iframe>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div>
+      <strong>Melo’s pachos y burgers</strong>
+      <p class="muted">Corrientes 206, B7130 Chascomús, Buenos Aires · <a href="tel:+542241618167">2241 61-8167</a> · <a href="https://www.instagram.com/pancheriamelo" target="_blank" rel="noopener">@pancheriamelo</a></p>
+    </div>
+    <p class="muted">Fotos ilustrativas: <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></p>
+  </footer>
+
+  <button id="fabCarrito" class="fab" hidden>Ver pedido · <span id="fabTotal">$0</span></button>
+
+  <!-- Modal de producto -->
+  <div id="modal" class="overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitulo">
+      <button class="close" data-close aria-label="Cerrar">✕</button>
+      <div class="modal-art"><img id="mImg" alt="" width="960" height="720" /></div>
+      <div class="modal-body">
+        <div class="m-tags" id="mTags"></div>
+        <h3 id="mTitulo"></h3>
+        <p id="mDesc" class="muted"></p>
+        <div class="m-meta" id="mMeta"></div>
+        <div id="mTamanos" class="opt-group"></div>
+        <div id="mExtras" class="opt-group"></div>
+        <label class="nota">
+          <span>Aclaraciones</span>
+          <textarea id="mNota" rows="2" maxlength="140" placeholder="Ej: sin cebolla, bien cocida…"></textarea>
+        </label>
+      </div>
+      <div class="modal-foot">
+        <div class="qty">
+          <button id="mMenos" aria-label="Menos">−</button>
+          <span id="mCant">1</span>
+          <button id="mMas" aria-label="Más">+</button>
+        </div>
+        <button id="mAgregar" class="btn-primary">Agregar · <span id="mPrecio"></span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Carrito / checkout / seguimiento -->
+  <div id="drawerBg" class="overlay" hidden></div>
+  <aside id="drawer" class="drawer" aria-label="Carrito">
+    <div class="drawer-head">
+      <h3>Tu pedido</h3>
+      <button class="close" id="cerrarCarrito" aria-label="Cerrar">✕</button>
+    </div>
+
+    <div id="paso-carrito" class="drawer-step">
+      <div id="envioBar" class="envio-bar"></div>
+      <ul id="items" class="items"></ul>
+      <div id="carritoVacio" class="carrito-vacio">
+        <span>🛒</span>
+        <p>Todavía no agregaste nada.</p>
+      </div>
+      <div class="sugerencias" id="sugerencias"></div>
+      <div class="cupon">
+        <input id="cupon" placeholder="Código de descuento" maxlength="20" />
+        <button id="aplicarCupon">Aplicar</button>
+      </div>
+      <div class="totales" id="totales"></div>
+      <button id="irCheckout" class="btn-primary full">Continuar</button>
+    </div>
+
+    <form id="paso-checkout" class="drawer-step" hidden novalidate>
+      <button type="button" class="link" id="volverCarrito">← Volver al carrito</button>
+      <label>Nombre<input name="nombre" required maxlength="60" autocomplete="name" placeholder="Tu nombre" /></label>
+      <label>Teléfono<input name="tel" required maxlength="30" autocomplete="tel" placeholder="11 2345 6789" inputmode="tel" /></label>
+      <label class="solo-delivery">Dirección<input name="dir" maxlength="120" autocomplete="street-address" placeholder="Calle, número, piso" /></label>
+      <label>Notas para el local <input name="notas" maxlength="200" placeholder="Ej: tocar timbre 3B" /></label>
+      <fieldset class="pago">
+        <legend>Forma de pago</legend>
+        <label><input type="radio" name="pago" value="efectivo" checked /> 💵 Efectivo</label>
+        <label><input type="radio" name="pago" value="transferencia" /> 🏦 Transferencia</label>
+        <label><input type="radio" name="pago" value="tarjeta" /> 💳 Tarjeta al recibir</label>
+      </fieldset>
+      <div class="totales" id="totalesCheckout"></div>
+      <p id="errorCheckout" class="error" hidden></p>
+      <button id="btnConfirmar" class="btn-primary full" type="submit">Confirmar pedido</button>
+    </form>
+
+    <div id="paso-seguimiento" class="drawer-step" hidden>
+      <div class="confirmado">
+        <span class="check" id="segIcono">✓</span>
+        <h4 id="segTitulo">¡Pedido confirmado!</h4>
+        <p class="muted">Pedido <strong id="nroPedido"></strong> · <span id="segTotal"></span></p>
+      </div>
+      <ol class="timeline" id="timeline"></ol>
+      <ul class="items mini" id="segItems"></ul>
+      <p class="muted center small">Esta pantalla se actualiza sola cuando el local cambia el estado.</p>
+      <button id="nuevoPedido" class="btn-primary full">Hacer otro pedido</button>
+    </div>
+  </aside>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+</body>
+</html>
