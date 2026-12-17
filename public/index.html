@@ -52,11 +52,14 @@
       <span class="logo-mark">🌭</span>
       <span>Melo<em>’</em>s <small class="logo-sub">pachos y burgers</small></span>
     </a>
-    <div class="search">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2Zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12Z"/></svg>
-      <input id="buscar" type="search" placeholder="Buscar hamburguesas, papas, shakes…" autocomplete="off" aria-label="Buscar en el menú" />
+    <form class="search" id="formBuscar" role="search" action="#" autocomplete="off">
+      <button type="submit" class="lupa" aria-label="Buscar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2Zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12Z"/></svg>
+      </button>
+      <input id="buscar" type="search" enterkeyhint="search" placeholder="Buscar en el menú…" aria-label="Buscar en el menú" />
+      <button type="button" class="limpiar" id="limpiarBusqueda" aria-label="Borrar búsqueda" hidden>✕</button>
       <kbd>/</kbd>
-    </div>
+    </form>
     <div class="top-actions">
       <button id="btnSeguimiento" class="track-btn" hidden aria-label="Seguir tu pedido">📍<span> Tu pedido</span></button>
       <button id="btnTema" class="icon-btn" title="Cambiar tema" aria-label="Cambiar tema">🌙</button>

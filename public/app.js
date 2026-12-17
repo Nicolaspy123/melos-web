@@ -103,15 +103,25 @@
   }
 
   // ---------- Render del menú ----------
+  // minúsculas y sin tildes: "cafe" encuentra "café", "jalapeno" encuentra "jalapeños"
+  const normalizar = (s) => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ñ/g, "n");
+  // singular/plural básico: "papa" encuentra "papas", "hamburguesas" encuentra "hamburguesa"
+  const raiz = (w) => (w.length > 4 ? w.replace(/(es|s)$/, "") : w);
+
   function productosFiltrados() {
-    const q = estado.busqueda.trim().toLowerCase();
+    const palabras = normalizar(estado.busqueda).split(/\s+/).filter(Boolean).map(raiz);
     const lista = M.productos.filter((p) => {
       if (estado.filtros.veggie && !p.tags.some((t) => t === "veggie" || t === "vegano")) return false;
       if (estado.filtros.picante && !p.tags.includes("picante")) return false;
       if (estado.filtros.fav && !estado.favs.has(p.id)) return false;
-      if (q && !p._busqueda.includes(q)) return false;
+      if (palabras.length && !palabras.every((w) => p._busqueda.includes(w))) return false;
       return true;
     });
+    // en una búsqueda, primero lo que coincide en el nombre
+    if (palabras.length && estado.orden === "rel") {
+      const enNombre = (p) => palabras.some((w) => normalizar(p.nombre).includes(w));
+      lista.sort((a, b) => enNombre(b) - enNombre(a));
+    }
     if (estado.orden === "asc") lista.sort((a, b) => a.precio - b.precio);
     if (estado.orden === "desc") lista.sort((a, b) => b.precio - a.precio);
     if (estado.orden === "rating") lista.sort((a, b) => b.rating - a.rating);
@@ -145,19 +155,51 @@
 
   function renderMenu() {
     const lista = productosFiltrados();
-    const html = M.categorias
-      .map((c) => {
-        const items = lista.filter((p) => p.cat === c.id);
-        if (!items.length) return "";
-        return `<section class="cat-section" id="cat-${c.id}" data-cat="${c.id}">
-          <h2>${c.icono} ${esc(c.nombre)} <small>${items.length}</small></h2>
-          <div class="grid">${items.map(cardHTML).join("")}</div>
-        </section>`;
-      })
-      .join("");
+    const buscando = estado.busqueda.trim();
+    let html;
+    if (buscando) {
+      // al buscar: una sola grilla con todos los resultados, y un encabezado claro arriba
+      html = `<div class="resultados-head">
+          <span>${lista.length ? `<b>${lista.length}</b> ${lista.length === 1 ? "resultado" : "resultados"} para` : "Sin resultados para"} “${esc(buscando)}”</span>
+          <button class="link" data-limpiar>✕ Ver todo el menú</button>
+        </div>
+        ${lista.length ? `<section class="cat-section" data-cat="busqueda"><div class="grid">${lista.map(cardHTML).join("")}</div></section>`
+          : `<p class="vacio">Probá con otra palabra, como <button class="link" data-sugerir="papas">papas</button>, <button class="link" data-sugerir="pollo">pollo</button> o <button class="link" data-sugerir="veggie">veggie</button>.</p>`}`;
+    } else {
+      html = M.categorias
+        .map((c) => {
+          const items = lista.filter((p) => p.cat === c.id);
+          if (!items.length) return "";
+          return `<section class="cat-section" id="cat-${c.id}" data-cat="${c.id}">
+            <h2>${c.icono} ${esc(c.nombre)} <small>${items.length}</small></h2>
+            <div class="grid">${items.map(cardHTML).join("")}</div>
+          </section>`;
+        })
+        .join("");
+    }
     $("#menu").innerHTML = html;
-    $("#vacio").hidden = lista.length > 0;
+    $("#vacio").hidden = buscando || lista.length > 0;
+    $("#limpiarBusqueda").hidden = !buscando;
     observarSecciones();
+  }
+
+  // Alto de las barras fijas de arriba (cambia entre PC y celular): se usa para que los títulos no queden tapados
+  function altoFijo() {
+    return $(".topbar").offsetHeight + $("#catNav").offsetHeight + 12;
+  }
+  function medirBarras() {
+    document.documentElement.style.setProperty("--alto-topbar", $(".topbar").offsetHeight + "px");
+    document.documentElement.style.setProperty("--alto-fijo", altoFijo() + "px");
+  }
+  function irAlMenu(suave = true) {
+    const y = $("#menu").getBoundingClientRect().top + window.scrollY - altoFijo();
+    if (Math.abs(window.scrollY - y) > 4) window.scrollTo({ top: Math.max(0, y), behavior: suave ? "smooth" : "instant" });
+  }
+  function buscar(texto, { mover = true } = {}) {
+    estado.busqueda = texto;
+    if ($("#buscar").value !== texto) $("#buscar").value = texto;
+    renderMenu();
+    if (mover) irAlMenu();
   }
 
   function renderCategorias() {
@@ -189,7 +231,7 @@
           if (chip) chip.parentElement.scrollTo({ left: chip.offsetLeft - 16, behavior: "smooth" });
         }
       },
-      { rootMargin: "-160px 0px -60% 0px" }
+      { rootMargin: `-${altoFijo()}px 0px -55% 0px` }
     );
     $$(".cat-section").forEach((s) => observer.observe(s));
   }
@@ -507,7 +549,11 @@
         t.classList.add("pop");
         if (estado.filtros.fav) renderMenu();
       } else if (d.abrir) abrirProducto(+d.abrir);
-      else if (t.classList.contains("chip")) $(`#cat-${d.cat}`)?.scrollIntoView({ behavior: "smooth" });
+      else if (t.classList.contains("chip")) {
+        if (estado.busqueda) buscar("", { mover: false }); // si estaba buscando, vuelve al menú completo
+        const sec = $(`#cat-${d.cat}`);
+        if (sec) window.scrollTo({ top: sec.getBoundingClientRect().top + window.scrollY - altoFijo() + 4, behavior: "smooth" });
+      }
       else if (d.filter) {
         estado.filtros[d.filter] = !estado.filtros[d.filter];
         t.classList.toggle("active", estado.filtros[d.filter]);
@@ -581,11 +627,34 @@
       renderCarrito();
     };
 
+    // Buscador: filtra mientras escribís y te lleva a los resultados
     let debounce;
     $("#buscar").addEventListener("input", (e) => {
       clearTimeout(debounce);
-      debounce = setTimeout(() => { estado.busqueda = e.target.value; renderMenu(); }, 150);
+      const texto = e.target.value;
+      $("#limpiarBusqueda").hidden = !texto;
+      debounce = setTimeout(() => {
+        // solo se desplaza a los resultados al empezar a buscar, no en cada letra
+        const empezo = !estado.busqueda.trim() && !!texto.trim();
+        buscar(texto, { mover: empezo });
+      }, 180);
     });
+    // Lupa o Enter: busca, cierra el teclado del celular y muestra los resultados
+    $("#formBuscar").addEventListener("submit", (e) => {
+      e.preventDefault();
+      clearTimeout(debounce);
+      const texto = $("#buscar").value;
+      if (!texto.trim()) return $("#buscar").focus();
+      buscar(texto);
+      $("#buscar").blur();
+    });
+    $("#limpiarBusqueda").onclick = () => { buscar("", { mover: false }); $("#buscar").focus(); };
+    $("#menu").addEventListener("click", (e) => {
+      if (e.target.closest("[data-limpiar]")) { buscar("", { mover: false }); irAlMenu(); }
+      const s = e.target.closest("[data-sugerir]");
+      if (s) buscar(s.dataset.sugerir);
+    });
+    window.addEventListener("resize", () => { medirBarras(); });
     $("#orden").onchange = (e) => { estado.orden = e.target.value; renderMenu(); };
     $("#btnTema").onclick = () => { estado.tema = estado.tema === "claro" ? "oscuro" : "claro"; aplicarTema(); persistir(); };
 
@@ -611,7 +680,12 @@
       }
       return false;
     }
-    porId = new Map(M.productos.map((p) => [p.id, { ...p, _busqueda: (p.nombre + " " + p.desc + " " + p.tags.join(" ")).toLowerCase() }]));
+    const nombreCat = Object.fromEntries(M.categorias.map((c) => [c.id, c.nombre]));
+    porId = new Map(M.productos.map((p) => [p.id, {
+      ...p,
+      // texto donde se busca: nombre, descripción, etiquetas y categoría (así "bebida" o "postre" también encuentran)
+      _busqueda: normalizar([p.nombre, p.desc, p.tags.join(" "), nombreCat[p.cat] || ""].join(" ")),
+    }]));
     M.productos = [...porId.values()];
     // descartar del carrito productos que ya no existen en el menú
     estado.carrito = estado.carrito.filter((l) => porId.has(l.id));
@@ -630,6 +704,7 @@
     estadoLocal();
     setInterval(estadoLocal, 60000);
     renderCategorias();
+    medirBarras();
     $$(".modo-btn").forEach((b) => b.classList.toggle("active", b.dataset.modo === estado.modo));
     $(".solo-delivery").hidden = estado.modo === "retiro";
     if (estado.pedidoActivo) seguirPedido();
